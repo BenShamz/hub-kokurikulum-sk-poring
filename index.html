@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A2540'/%3E%3Cpath d='M32 10l18 7v14c0 11-7.4 20-18 23-10.6-3-18-12-18-23V17l18-7z' fill='%23FACC15'/%3E%3Cpath d='M25 32l5 5 10-10' fill='none' stroke='%230A2540' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>Hub Digital Kokurikulum &amp; Sukan SK Poring Tuaran | SK@S Standard 3.2</title>
+  <meta name="description" content="Portal web interaktif pengurusan fail, dokumen dan evidens Kokurikulum &amp; Sukan SK Poring Tuaran berasaskan SKPM Kualiti@Sekolah (SK@S) Standard 3.2." />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              navy: {
+                DEFAULT: '#0A2540',
+                light: '#123A63',
+                dark: '#061829',
+              },
+              gold: {
+                DEFAULT: '#FACC15',
+                soft: '#FEF9C3',
+                deep: '#CA8A04',
+              },
+              tkrs: {
+                DEFAULT: '#15803D',
+                light: '#DCFCE7',
+                dark: '#14532D',
+              },
+              ball: {
+                DEFAULT: '#B91C1C',
+                light: '#FEE2E2',
+              },
+              stem: {
+                DEFAULT: '#1D4ED8',
+                light: '#DBEAFE',
+              }
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    :root {
+      --navy: #0A2540;
+      --navy-light: #133960;
+      --gold: #FACC15;
+      --gold-deep: #A16207;
+      --tkrs: #15803D;
+      --surface: #FFFFFF;
+      --surface-muted: #F8FAFC;
+      --border: #E2E8F0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #F4F7FA;
+      color: var(--navy);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Official navy hero sheen */
+    .hero-bg {
+      background:
+        radial-gradient(circle at 88% 18%, rgba(250, 204, 21, 0.14) 0%, transparent 34%),
+        radial-gradient(circle at 12% 85%, rgba(21, 128, 61, 0.18) 0%, transparent 38%),
+        linear-gradient(135deg, #061829 0%, #0A2540 52%, #103257 100%);
+    }
+
+    /* Subtle folder card elevation */
+    .folder-card {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.2s ease;
+    }
+
+    .folder-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 32px -14px rgba(10, 37, 64, 0.22);
+      border-color: #0A2540;
+    }
+
+    .folder-card:focus-visible {
+      outline: 3px solid #FACC15;
+      outline-offset: 2px;
+    }
+
+    /* Iconic gold folder tab */
+    .folder-tab-shape {
+      clip-path: polygon(0 0, 82% 0, 100% 100%, 0 100%);
+    }
+
+    /* Modal reveal animation */
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .animate-modal {
+      animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-fade {
+      animation: fadeIn 0.18s ease forwards;
+    }
+
+    /* Highlight matched sub-folder in modal */
+    @keyframes pulseHighlight {
+      0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.75); background-color: #FEFCE8; }
+      70% { box-shadow: 0 0 0 6px rgba(250, 204, 21, 0); background-color: #FEF9C3; }
+      100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); background-color: #FFFFFF; }
+    }
+
+    .highlight-subfolder {
+      animation: pulseHighlight 1.6s ease-out 1;
+      border-color: #FACC15 !important;
+    }
+
+    /* Hide scrollbar cleanly for horizontal tabs */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Custom clean modal scrollbar */
+    .modal-scroll::-webkit-scrollbar { width: 8px; }
+    .modal-scroll::-webkit-scrollbar-track { background: #F1F5F9; }
+    .modal-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    .modal-scroll::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- 1. HEADER & BAR CARIAN PANTAS                                         -->
+  <!-- ===================================================================== -->
+  <header class="hero-bg text-white border-b-4 border-[#FACC15] relative z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-6 sm:pt-7 sm:pb-8">
+      <!-- Top Row: School Identity + SK@S Badge -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div class="flex items-start sm:items-center gap-3.5 sm:gap-5 min-w-0">
+          <!-- Official School Crest -->
+          <div class="shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[#061829] p-1 border-2 border-[#FACC15]/80 shadow-lg overflow-hidden flex items-center justify-center">
+            <img
+              src="data:image/jpeg;base64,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"
+              alt="Lencana Rasmi SK Poring Tuaran"
+              class="w-full h-full object-contain rounded-lg"
+            />
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="text-xs font-semibold uppercase tracking-widest text-[#FACC15]">
+                SK Poring Tuaran &bull; Sabah
+              </span>
+              <span class="hidden sm:inline-block w-1 h-1 rounded-full bg-white/40"></span>
+              <span class="text-xs text-slate-300 font-medium">
+                SKPM Kualiti@Sekolah (SK@S)
+              </span>
+            </div>
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
+              Hub Digital Kokurikulum &amp; Sukan
+            </h1>
+            <p class="mt-1 text-xs sm:text-sm text-slate-200/90 max-w-2xl">
+              Pusat sehenti struktur fail digital, pautan eviden dan pemantauan unit kokurikulum sekolah berasaskan Standard 3.2.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Status & Badge Stack -->
+        <div class="flex flex-wrap sm:flex-nowrap lg:flex-col items-stretch sm:items-center lg:items-end gap-2.5 shrink-0">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FACC15] text-[#0A2540] font-bold text-xs shadow-sm whitespace-nowrap">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2l7 4v6c0 5-3.5 9.5-7 10-3.5-.5-7-5-7-10V6l7-4z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+            Standard 3.2: Pengurusan Kokurikulum
+          </div>
+
+          <div class="flex items-center gap-3 px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm text-xs min-w-[210px]">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-slate-200 font-medium">Status Pautan Drive</span>
+                <span id="overallProgressText" class="font-bold text-[#FACC15] tabular-nums">0/0</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-white/20 overflow-hidden">
+                <div id="overallProgressBar" class="h-full bg-[#FACC15] rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+            <span id="overallPercentBadge" class="px-2 py-0.5 rounded-md bg-[#15803D] text-white font-bold tabular-nums text-xs">
+              0%
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Bar Row -->
+      <div class="mt-5 sm:mt-6 relative w-full">
+        <div class="relative flex items-center">
+          <svg class="w-5 h-5 text-[#0A2540]/60 absolute left-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input
+            id="searchInput"
+            type="search"
+            autocomplete="off"
+            placeholder="Carian pantas dokumen, evidens atau unit (cth: PSO, STEM, TKRS, Bola Baling, Olahraga, 1M1S, PAJSK)..."
+            aria-label="Carian pantas dokumen atau evidens"
+            class="w-full pl-11 pr-24 py-3 sm:py-3.5 rounded-xl bg-white text-[#0A2540] placeholder-slate-400 text-sm font-medium shadow-md border-2 border-transparent focus:border-[#FACC15] focus:outline-none transition"
+          />
+          <div class="absolute right-2.5 flex items-center gap-1.5">
+            <button
+              id="clearSearchBtn"
+              type="button"
+              onclick="clearSearch()"
+              class="hidden px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0A2540] text-xs font-semibold transition"
+            >
+              Padam
+            </button>
+            <kbd class="hidden sm:inline-flex items-center px-2 py-0.5 rounded border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
+              /
+            </kbd>
+          </div>
+        </div>
+
+        <!-- Quick Live Search Dropdown Results -->
+        <div
+          id="searchResultsDropdown"
+          class="hidden absolute left-0 right-0 top-full mt-2 bg-white text-[#0A2540] rounded-xl shadow-2xl border border-slate-200 overflow-hidden z-50 max-h-[420px] overflow-y-auto modal-scroll"
+          role="listbox"
+        ></div>
+      </div>
+
+      <!-- Featured Units Ribbon (from school diagram) -->
+      <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-slate-300 font-semibold uppercase tracking-wide mr-1">
+          Unit Sekolah:
+        </span>
+        <button
+          type="button"
+          onclick="openFolderModal('02')"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#1D4ED8]/90 hover:bg-[#1D4ED8] text-white font-semibold border border-white/15 transition cursor-pointer"
+        >
+          <span class="w-2 h-2 rounded-full bg-[#FACC15]"></span>
+          Kelab &amp; Persatuan: <strong>STEM</strong>
+        </button>
+        <button
+          type="button"
+          onclick="openFolderModal('03')"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white font-semibold border border-white/15 transition cursor-pointer"
+        >
+          <span class="w-2 h-2 rounded-full bg-[#FACC15]"></span>
+          Unit Beruniform: <strong>TKRS</strong>
+        </button>
+        <button
+          type="button"
+          onclick="openFolderModal('04')"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#B91C1C]/90 hover:bg-[#B91C1C] text-white font-semibold border border-white/15 transition cursor-pointer"
+        >
+          <span class="w-2 h-2 rounded-full bg-[#FACC15]"></span>
+          Sukan &amp; Permainan: <strong>Bola Baling</strong>
+        </button>
+        <button
+          type="button"
+          onclick="openFolderModal('10')"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#C2410C]/95 hover:bg-[#9A3412] text-white font-semibold border border-white/15 transition cursor-pointer"
+        >
+          <span class="w-2 h-2 rounded-full bg-[#FACC15]"></span>
+          1M1S: <strong>Olahraga</strong>
+        </button>
+        <a
+          href="#panduan-evidens"
+          class="ml-auto hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#FACC15] font-semibold border border-[#FACC15]/30 transition"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          Panduan Evidens SK@S
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT                                                          -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- Filter & Backup Toolbar -->
+    <section class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-slate-200">
+      <!-- Category Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0" role="tablist" aria-label="Tapis kategori folder">
+        <button data-filter="all" onclick="setFilter('all')" class="filter-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-bold bg-[#0A2540] text-white shadow-sm transition cursor-pointer">
+          Semua Folder (10)
+        </button>
+        <button data-filter="teras" onclick="setFilter('teras')" class="filter-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-[#0A2540] border border-slate-200 hover:border-[#0A2540] transition cursor-pointer">
+          Ketetapan &amp; Unit (01–04, 10)
+        </button>
+        <button data-filter="program" onclick="setFilter('program')" class="filter-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-[#0A2540] border border-slate-200 hover:border-[#0A2540] transition cursor-pointer">
+          Kecemerlangan, Sukan &amp; PAJSK (3.2.5–3.2.7)
+        </button>
+        <button data-filter="tadbir" onclick="setFilter('tadbir')" class="filter-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-[#0A2540] border border-slate-200 hover:border-[#0A2540] transition cursor-pointer">
+          Pemantauan &amp; Arkib (08–09)
+        </button>
+      </div>
+
+      <!-- Compact Data Actions -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onclick="exportData()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-[#0A2540] border border-slate-200 text-xs font-semibold transition cursor-pointer"
+          title="Muat turun sandaran pautan JSON"
+        >
+          <svg class="w-3.5 h-3.5 text-[#15803D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Eksport Pautan
+        </button>
+        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-[#0A2540] border border-slate-200 text-xs font-semibold transition cursor-pointer" title="Import fail sandaran JSON">
+          <svg class="w-3.5 h-3.5 text-[#0A2540]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          Import
+          <input id="importFileInput" type="file" accept="application/json" class="sr-only" onchange="importData(event)" />
+        </label>
+        <button
+          type="button"
+          onclick="confirmResetData()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-red-50 text-slate-600 hover:text-[#B91C1C] border border-slate-200 hover:border-red-200 text-xs font-semibold transition cursor-pointer"
+          title="Pulihkan pautan asal Google Drive SK Poring"
+        >
+          Pulih Asal
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. GRID PAPAN PEMUKA (9 KAD FOLDER UTAMA)                           -->
+    <!-- =================================================================== -->
+    <section aria-labelledby="gridHeading">
+      <div class="flex items-end justify-between gap-4 mb-4">
+        <div>
+          <h2 id="gridHeading" class="text-lg sm:text-xl font-extrabold text-[#0A2540] tracking-tight">
+            Struktur Folder Digital Utama
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            Klik mana-mana kad folder (01 hingga 10) untuk melihat sub-folder serta mengurus pautan Google Drive, Form dan Sheet.
+          </p>
+        </div>
+        <span id="visibleCountLabel" class="hidden sm:inline-flex text-xs font-semibold text-slate-500 whitespace-nowrap">
+          Memaparkan 10 daripada 10 folder
+        </span>
+      </div>
+
+      <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="emptyState" class="hidden bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center">
+        <div class="w-12 h-12 rounded-full bg-slate-100 mx-auto flex items-center justify-center mb-3 text-slate-400">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M21 21l-4.35-4.35"/>
+          </svg>
+        </div>
+        <h3 class="text-sm font-bold text-[#0A2540]">Tiada folder atau dokumen sepadan</h3>
+        <p class="text-xs text-slate-500 mt-1">Cuba kata kunci lain seperti <strong>PSO</strong>, <strong>STEM</strong>, <strong>TKRS</strong>, <strong>Bola Baling</strong>, <strong>1M1S</strong> atau <strong>PAJSK</strong>.</p>
+        <button type="button" onclick="clearSearch(); setFilter('all');" class="mt-4 px-4 py-2 rounded-lg bg-[#0A2540] text-white text-xs font-semibold hover:bg-[#133960] transition cursor-pointer">
+          Papar Semua Folder
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 4. PANEL PANDUAN EVIDENS SK@S                                       -->
+    <!-- =================================================================== -->
+    <section id="panduan-evidens" class="scroll-mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <!-- Panel Top Bar -->
+      <div class="bg-[#0A2540] px-5 py-4 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b-4 border-[#FACC15]">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#FACC15] text-[#0A2540] flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              <path d="M9 14l2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white tracking-tight">
+              Panduan Evidens SK@S
+            </h2>
+            <p class="text-xs text-slate-300">
+              5 syarat utama penyediaan dan penamaan evidens bagi Standard 3.2 (Pengurusan Kokurikulum)
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="toggleExampleBox()"
+          aria-expanded="false"
+          id="toggleExampleBtn"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#FACC15] text-xs font-semibold border border-white/15 transition self-start sm:self-auto cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="16" x2="12" y2="12"/>
+            <line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+          Contoh Penulisan Evidens
+        </button>
+      </div>
+
+      <!-- 5 Mandatory Conditions -->
+      <div class="p-4 sm:p-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          <!-- Syarat 1 -->
+          <div class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 flex flex-col gap-2.5 hover:border-[#15803D]/50 transition">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#15803D] text-white text-xs font-extrabold tabular-nums">1</span>
+              <svg class="w-5 h-5 text-[#15803D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-[#0A2540] leading-snug">
+              Nyatakan nama dokumen sebenar dengan jelas.
+            </p>
+          </div>
+
+          <!-- Syarat 2 -->
+          <div class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 flex flex-col gap-2.5 hover:border-[#15803D]/50 transition">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#15803D] text-white text-xs font-extrabold tabular-nums">2</span>
+              <svg class="w-5 h-5 text-[#15803D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-[#0A2540] leading-snug">
+              Dokumen sokongan ialah evidens utama.
+            </p>
+          </div>
+
+          <!-- Syarat 3 -->
+          <div class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 flex flex-col gap-2.5 hover:border-[#15803D]/50 transition">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#15803D] text-white text-xs font-extrabold tabular-nums">3</span>
+              <svg class="w-5 h-5 text-[#15803D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-[#0A2540] leading-snug">
+              Gambar/video hanya evidens sokongan bersama laporan, surat atau minit.
+            </p>
+          </div>
+
+          <!-- Syarat 4 -->
+          <div class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 flex flex-col gap-2.5 hover:border-[#15803D]/50 transition">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#15803D] text-white text-xs font-extrabold tabular-nums">4</span>
+              <svg class="w-5 h-5 text-[#15803D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-[#0A2540] leading-snug">
+              Elakkan pautan sahaja sebagai keterangan evidens.
+            </p>
+          </div>
+
+          <!-- Syarat 5 -->
+          <div class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 flex flex-col gap-2.5 hover:border-[#15803D]/50 transition sm:col-span-2 lg:col-span-1">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#15803D] text-white text-xs font-extrabold tabular-nums">5</span>
+              <svg class="w-5 h-5 text-[#15803D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-[#0A2540] leading-snug">
+              Simpan dokumen mengikut aspek 3.2.1 hingga 3.2.7.
+            </p>
+          </div>
+        </div>
+
+        <!-- Collapsible Examples Box -->
+        <div id="exampleBox" class="hidden mt-4 pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-3.5 animate-fade">
+          <div class="rounded-xl bg-[#DCFCE7]/60 border border-[#15803D]/30 p-4">
+            <div class="flex items-center gap-2 text-xs font-bold text-[#14532D] mb-1.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+              CONTOH DISYORKAN (TEPAT)
+            </div>
+            <p class="text-xs text-[#14532D] leading-relaxed">
+              &ldquo;Minit Mesyuarat Agung TKRS Bil. 1/2026 bertarikh 14 Januari 2026, Buku Panduan Pengurusan TKRS, serta Rekod Kehadiran Perjumpaan Mingguan (Jan–Mei 2026) yang disahkan oleh Guru Besar.&rdquo;
+            </p>
+          </div>
+          <div class="rounded-xl bg-[#FEE2E2]/70 border border-[#B91C1C]/30 p-4">
+            <div class="flex items-center gap-2 text-xs font-bold text-[#7F1D1D] mb-1.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="15" y1="9" x2="9" y2="15"/>
+                <line x1="9" y1="9" x2="15" y2="15"/>
+              </svg>
+              CONTOH PERLU DIELAKKAN
+            </div>
+            <p class="text-xs text-[#7F1D1D] leading-relaxed">
+              &ldquo;https://drive.google.com/drive/folders/...&rdquo; atau hanya &ldquo;Gambar aktiviti di padang sekolah&rdquo; tanpa laporan bertulis, surat lantikan atau nama dokumen rasmi.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="bg-[#0A2540] text-white border-t-4 border-[#FACC15] mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs sm:text-sm font-extrabold tracking-widest text-[#FACC15] uppercase text-center">
+        <span>Tersusun</span>
+        <span class="text-white/40">&bull;</span>
+        <span>Boleh Disahkan</span>
+        <span class="text-white/40">&bull;</span>
+        <span>Mudah Dipantau</span>
+        <span class="text-white/40">&bull;</span>
+        <span>Berasaskan Evidens</span>
+      </div>
+      <div class="mt-3 pt-3 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-300 text-center sm:text-left">
+        <span>&copy; 2026 SK Poring Tuaran &mdash; Unit Kokurikulum &amp; Sukan (SK@S Standard 3.2)</span>
+        <span>Dipautkan ke rekod Google Drive rasmi SK Poring Tuaran (perubahan tambahan disimpan dalam <em>localStorage</em>).</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- 3. MODAL / PANEL SUB-FOLDER & PAUTAN GOOGLE WORKSPACE                 -->
+  <!-- ===================================================================== -->
+  <div
+    id="folderModal"
+    class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <!-- Backdrop -->
+    <div
+      class="absolute inset-0 bg-[#061829]/75 backdrop-blur-sm animate-fade"
+      onclick="closeModal()"
+    ></div>
+
+    <!-- Modal Panel -->
+    <div class="relative w-full max-w-4xl max-h-[92vh] sm:max-h-[88vh] bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-modal">
+      <!-- Modal Header -->
+      <div class="bg-[#0A2540] px-4 py-4 sm:px-6 sm:py-5 border-b-4 border-[#FACC15] shrink-0">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start gap-3.5 min-w-0">
+            <div class="shrink-0 w-12 h-12 rounded-xl bg-[#FACC15] text-[#0A2540] font-extrabold text-lg flex items-center justify-center tabular-nums shadow-sm" id="modalNumber">
+              01
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span id="modalAspectBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-[#FACC15] font-bold text-xs">
+                  Aspek 3.2.1
+                </span>
+                <span id="modalStatsBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#15803D] text-white font-semibold text-xs tabular-nums">
+                  0/0 pautan aktif
+                </span>
+              </div>
+              <h2 id="modalTitle" class="text-base sm:text-xl font-extrabold text-white leading-tight">
+                Tajuk Folder
+              </h2>
+              <p id="modalDesc" class="text-xs text-slate-300 mt-1"></p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="closeModal()"
+            aria-label="Tutup panel"
+            class="shrink-0 w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Modal Sub-Toolbar -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" data-modal-filter="all" onclick="setModalFilter('all')" class="modal-filter-btn px-3 py-1 rounded-md font-bold bg-[#FACC15] text-[#0A2540] cursor-pointer whitespace-nowrap">
+              Semua
+            </button>
+            <button type="button" data-modal-filter="filled" onclick="setModalFilter('filled')" class="modal-filter-btn px-3 py-1 rounded-md font-semibold bg-white/10 text-slate-200 hover:bg-white/20 cursor-pointer whitespace-nowrap">
+              Sudah Dipautkan
+            </button>
+            <button type="button" data-modal-filter="empty" onclick="setModalFilter('empty')" class="modal-filter-btn px-3 py-1 rounded-md font-semibold bg-white/10 text-slate-200 hover:bg-white/20 cursor-pointer whitespace-nowrap">
+              Placeholder
+            </button>
+          </div>
+          <span class="text-slate-300 hidden sm:inline">
+            Klik mana-mana slot <strong>Google Drive</strong>, <strong>Form</strong> atau <strong>Sheet</strong> untuk masukkan pautan sebenar.
+          </span>
+        </div>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div id="modalBody" class="flex-1 overflow-y-auto modal-scroll p-4 sm:p-6 bg-[#F4F7FA] space-y-3.5">
+        <!-- Sub-folders rendered dynamically -->
+      </div>
+
+      <!-- Modal Footer Navigation -->
+      <div class="px-4 py-3 sm:px-6 bg-white border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <button
+          id="prevFolderBtn"
+          type="button"
+          onclick="navigateModal(-1)"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0A2540] text-xs font-bold transition cursor-pointer"
+        >
+          &larr; <span class="hidden sm:inline">Folder Sebelumnya</span>
+        </button>
+
+        <span id="modalCounterText" class="text-xs font-semibold text-slate-500 tabular-nums">
+          Folder 1 daripada 10
+        </span>
+
+        <button
+          id="nextFolderBtn"
+          type="button"
+          onclick="navigateModal(1)"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0A2540] hover:bg-[#133960] text-white text-xs font-bold transition cursor-pointer"
+        >
+          <span class="hidden sm:inline">Folder Seterusnya</span> &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-[#0A2540] text-white text-xs font-semibold shadow-xl border border-[#FACC15]/50 flex items-center gap-2 whitespace-nowrap animate-fade">
+    <span class="w-2 h-2 rounded-full bg-[#FACC15]"></span>
+    <span id="toastText">Disimpan</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT DATA & INTERACTIVITY                                       -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'sk_poring_kokurikulum_hub_v3';
+
+    // Pautan rasmi sedia ada dari Google Drive SK Poring Tuaran
+    const DEFAULT_LINK_DATA = {
+  "01-1": {
+    "drive": "https://drive.google.com/drive/folders/1vWmwcVzyLaMIOIqO55QYVY_dSoESBAom7DUIL61anHI1BrsOpX4B3c-rhUaJca-95JXWdGYf",
+    "form": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1NVhnbiNwO-tKJrtp2h2Fw7csz9qR0Mfp/edit?usp=drivesdk&rtpof=true&sd=true",
+    "docName": "Poring Nexus (P-Nex): PT & PO SKPT 2026.xlsx dan Rancangan Pendidikan Malaysia 2026–2035.pdf"
+  },
+  "01-2": {
+    "drive": "https://drive.google.com/drive/folders/1Km7Pbh9HgHTe3XdLiVVYaLkArnIAyJyU",
+    "form": "",
+    "sheet": "",
+    "docName": "Koleksi Surat Pekeliling Ikhtisas (SPI) Kokurikulum KPM (1971–2024)"
+  },
+  "01-3": {
+    "drive": "https://drive.google.com/drive/folders/1Fp9ZWJSOfEdrW9jI_teTo53P5FBIDWcT",
+    "form": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1B5d-XYPqWzkWlfpykt8QvP7Uf8OuxUHZ/edit?usp=drivesdk&rtpof=true&sd=true",
+    "docName": "Takwim Sekolah SK. Poring 2027 Mengikut Bulan.xlsx & Takwim Kokurikulum Sesi 2025.pdf"
+  },
+  "01-4": {
+    "drive": "https://drive.google.com/file/d/1MxqiewQaCuYDxDZiYH8zo1rgv3tdSzU3/view?usp=drivesdk",
+    "form": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1fdXMpnczJSjAjAce6gyRIyu9c-4t5lWX/edit?usp=drivesdk&rtpof=true&sd=true",
+    "docName": "Pelan Taktikal & Operasi SK Poring 2026.xlsx serta SPI Bil. 16/2010 Dasar 1M1S"
+  },
+  "01-5": {
+    "drive": "https://drive.google.com/drive/folders/1R5p8-_GGDwbpJFEVLHBnikYbC1gvI19p",
+    "form": "",
+    "sheet": "",
+    "docName": "Carta Organisasi Jawatankuasa Kokurikulum & 1M1S (2024–2025)"
+  },
+  "01-7": {
+    "drive": "https://drive.google.com/drive/folders/1nN7YL01BL50MukkOYSVeo7JmuVLqBWNt",
+    "form": "",
+    "sheet": "",
+    "docName": "Rancangan Perjumpaan Mingguan & RAT 2026 (STEM, TKRS, Bola Baling, 1M1S)"
+  },
+  "02-1": {
+    "drive": "https://drive.google.com/drive/folders/1JtngcHeX2J11I6FZ3oRdiI9nYYqJ6vBtcKlEBxC1CDrIDxwb4eJ4-gNge484-V2sCYMKaaSJ",
+    "form": "",
+    "sheet": "",
+    "docName": "Folder Google Classroom Persatuan STEM 2026 SK Poring Tuaran"
+  },
+  "02-3": {
+    "drive": "https://drive.google.com/file/d/17NMf64H6JUC4cudwkmyJNanGDOviKZXe/view?usp=drivesdk",
+    "form": "",
+    "sheet": "",
+    "docName": "RAT Persatuan STEM 2026.pdf"
+  },
+  "02-4": {
+    "drive": "https://docs.google.com/document/d/1a66sE7fnAU5bGrMWk5P51mFdh6AhJmZeRTv_1EMPOfQ/edit?usp=drivesdk",
+    "form": "",
+    "sheet": "",
+    "docName": "Borang Kehadiran Persatuan STEM 2026 (Google Docs)"
+  },
+  "03-1": {
+    "drive": "https://drive.google.com/drive/folders/1vii8wanvouQJENmcU7BlfBxCrM2GqC_-Nc6DVLD6Lhj9HwrxnonvFoWHvH9ROKl_UBCsMR5q",
+    "form": "",
+    "sheet": "",
+    "docName": "Folder Google Classroom Unit Beruniform TKRS 2026 SK Poring Tuaran"
+  },
+  "03-2": {
+    "drive": "https://drive.google.com/drive/folders/1X3q5GrprYa1bp3gIBh6wXyaMRB6BEnvD",
+    "form": "",
+    "sheet": "",
+    "docName": "AJK Unit Beruniform TKRS 2025.pdf (Folder Carta Organisasi TKRS)"
+  },
+  "03-3": {
+    "drive": "https://drive.google.com/file/d/1xVhDWZnXGI11vUPEK8QC3ntpGvyZ3lAa/view?usp=drivesdk",
+    "form": "",
+    "sheet": "",
+    "docName": "RAT UB TKRS 2026.pdf"
+  },
+  "03-4": {
+    "drive": "https://docs.google.com/document/d/1Jk9dyQb6hVQdrY_pw7GUugiEVlj_Vb4BhOOnKYk35WI/edit?usp=drivesdk",
+    "form": "",
+    "sheet": "",
+    "docName": "Borang Kehadiran Tunas Kadet Remaja Sekolah (TKRS) 2026 (Google Docs)"
+  },
+  "04-1": {
+    "drive": "https://drive.google.com/drive/folders/1RnJhXyF2s5vCmIYbMH8erq3q3Rb5VxtJbsWEbmm9zqkWLIroPU5zvWq-BG-jhpTvyZMLB7TQ",
+    "form": "",
+    "sheet": "",
+    "docName": "Folder Google Classroom Sukan & Permainan Bola Baling 2026 SK Poring Tuaran"
+  },
+  "04-3": {
+    "drive": "https://drive.google.com/file/d/1hMurI-1_yJ8oDcgwjSdJaxmA0eJ0rr21/view?usp=drivesdk",
+    "form": "",
+    "sheet": "",
+    "docName": "RAT SP Bola Baling 2026.pdf"
+  },
+  "04-4": {
+    "drive": "https://docs.google.com/document/d/190SW6j4I35uhyCB_NOWUKgKVEft3Q3eik8ow0cPbCzs/edit?usp=drivesdk",
+    "form": "",
+    "sheet": "",
+    "docName": "Borang Kehadiran Sukan Bola Baling 2026 (Google Docs)"
+  },
+  "05-3": {
+    "drive": "https://drive.google.com/drive/folders/1QZEHmR6JmxoC-3up3yBLnqYUdk0WTYbv",
+    "form": "",
+    "sheet": "",
+    "docName": "Koleksi Surat Kebenaran Ibu Bapa & Borang Kenderaan Sendiri (Kokum & Sukan)"
+  },
+  "05-6": {
+    "drive": "https://drive.google.com/drive/folders/17RhMir1SVtAITgYHOLHjR9XVnc8aJo8B",
+    "form": "",
+    "sheet": "",
+    "docName": "Folder [5.4.2] Pencapaian Sekolah SKPM 2025 (Daerah, Negeri & Kebangsaan)"
+  },
+  "06-1": {
+    "drive": "https://drive.google.com/file/d/1x3tEZcGtJnM030lTmovbrVXWhaZT0tpg/view?usp=drivesdk",
+    "form": "",
+    "sheet": "",
+    "docName": "Takwim 1M1S 2025.pdf & Rancangan Aktiviti Tahunan Olahraga 1M1S"
+  },
+  "06-2": {
+    "drive": "https://drive.google.com/drive/folders/1jSL5otZ_hku8rNxERFQkclfytQAoTuais7d4eNsJ0h0Ajb-N8Uqgt7hJnLMaq9g9BoQ5cBuv",
+    "form": "",
+    "sheet": "https://docs.google.com/spreadsheets/d/1tnQ1DpoiGqLRFssdd3-IZTagOb6ZOSNe/edit?usp=drivesdk&rtpof=true&sd=true",
+    "docName": "Folder 1M1S Olahraga & Instrumen 1M1S Fasa 1 2023.xlsx"
+  },
+  "06-5": {
+    "drive": "https://docs.google.com/document/d/1-LubzaoJZ4jf2lHOX-h2VJ5Flp2ojgkkE24YJop2CLA/edit?usp=drivesdk",
+    "form": "",
+    "sheet": "",
+    "docName": "Borang Kehadiran 1 Murid 1 Sukan 2026 (Google Docs)"
+  },
+  "06-6": {
+    "drive": "https://drive.google.com/file/d/1sZfS2RoyIWQbN2Y_1po_S1m9GWqTItNu/view?usp=drivesdk",
+    "form": "",
+    "sheet": "",
+    "docName": "Pemakluman Pelaksanaan 6 Aktiviti 1M1S.pdf"
+  },
+  "07-1": {
+    "drive": "https://drive.google.com/drive/folders/1DP0g3PimHzSFWM61MAKDEFAtJxlm8hUu",
+    "form": "",
+    "sheet": "",
+    "docName": "Panduan Pentaksiran Kokurikulum SR, Manual SPPB-PAJSK & FAQ (11 Dokumen)"
+  },
+  "07-2": {
+    "drive": "https://drive.google.com/drive/folders/1m68U3Ost4h2-s1txVxu2t7-Cw-3RO8Zg",
+    "form": "",
+    "sheet": "",
+    "docName": "Arkib & Rekod Kehadiran Kokurikulum (2024–2026)"
+  },
+  "07-5": {
+    "drive": "https://drive.google.com/drive/folders/1gJAGtJXUXJBwH78P_hZnAtBxFx7cwt4l",
+    "form": "",
+    "sheet": "",
+    "docName": "Buku Rekod PAJSK SR 2016.pdf"
+  },
+  "07-6": {
+    "drive": "https://drive.google.com/drive/folders/1pjWslBkXtRosc7wfLzC_HfG8i73aKE6M",
+    "form": "",
+    "sheet": "",
+    "docName": "Analisis & Laporan PAJSK SK Poring Tuaran (2022–2025)"
+  },
+  "08-1": {
+    "drive": "https://drive.google.com/drive/folders/1g17y5-ppoe7kaT1vgebqOmrjkgsAeoVu",
+    "form": "",
+    "sheet": "",
+    "docName": "Surat Makluman Pemantauan & Pencerapan Aktiviti Kokurikulum.docx"
+  },
+  "08-2": {
+    "drive": "https://drive.google.com/file/d/1tNm2Cp1GbL0m7gCJGUJuLqnPSUuRWPfS/view?usp=drivesdk",
+    "form": "",
+    "sheet": "",
+    "docName": "ISPPK Kokurikulum.pdf (Instrumen Semakan & Penilaian)"
+  },
+  "09-3": {
+    "drive": "https://drive.google.com/drive/folders/1Jz5pJ8fCwFmuJGf_AcpGgeUaJGQOMRZg",
+    "form": "",
+    "sheet": "",
+    "docName": "Koleksi Borang Kehadiran 2026 (STEM, TKRS, Bola Baling & 1M1S)"
+  },
+  "09-4": {
+    "drive": "https://docs.google.com/document/d/15Fn2oOd6DFnZWjMQpEa_WRBGcTgZI0Tf/edit?usp=drivesdk&rtpof=true&sd=true",
+    "form": "",
+    "sheet": "",
+    "docName": "Borang Pentaksiran Kokurikulum Murid.docx"
+  },
+  "09-5": {
+    "drive": "https://drive.google.com/drive/folders/1m1wfQRC7dYZTPNiN-ne2wKNkYTAQshmD",
+    "form": "",
+    "sheet": "",
+    "docName": "Folder Induk 10. BORANG (Keahlian, Kehadiran, Pemantauan, Pentaksiran & 1M1S)"
+  },
+  "09-7": {
+    "drive": "https://drive.google.com/drive/folders/1NhKZ8fBLKuWoo8ikk0mzMsg9Osfz3JJ5",
+    "form": "",
+    "sheet": "",
+    "docName": "Folder Arkib SKPM 2025 ([5.4.1] Pencapaian Guru & [5.4.2] Pencapaian Sekolah)"
+  },
+  "10-1": {
+      "drive": "https://drive.google.com/drive/folders/1jSL5otZ_hku8rNxERFQkclfytQAoTuais7d4eNsJ0h0Ajb-N8Uqgt7hJnLMaq9g9BoQ5cBuv",
+      "form": "",
+      "sheet": "",
+      "docName": "Folder Google Classroom 1 Murid 1 Sukan (1M1S): Olahraga SK Poring Tuaran"
+  },
+  "10-2": {
+      "drive": "https://drive.google.com/file/d/192rNonkpRWv5S2CxWbWvfEeOzVd2t-7X/view?usp=drivesdk",
+      "form": "",
+      "sheet": "",
+      "docName": "AJK Olahraga 1M1S 2025.pdf (Carta Organisasi & Jawatankuasa)"
+  },
+  "10-3": {
+      "drive": "https://drive.google.com/file/d/1zcQyjDCj-oSTdnyIBJnOXr-yPuxmtgk0/view?usp=drivesdk",
+      "form": "",
+      "sheet": "",
+      "docName": "RAT Olahraga 1M1S 2026.pdf (Rancangan Aktiviti Tahunan)"
+  },
+  "10-4": {
+      "drive": "https://docs.google.com/document/d/1-LubzaoJZ4jf2lHOX-h2VJ5Flp2ojgkkE24YJop2CLA/edit?usp=drivesdk",
+      "form": "",
+      "sheet": "",
+      "docName": "Borang Kehadiran 1 Murid 1 Sukan (1M1S) 2026 (Google Docs)"
+  },
+  "10-5": {
+      "drive": "https://drive.google.com/file/d/1sZfS2RoyIWQbN2Y_1po_S1m9GWqTItNu/view?usp=drivesdk",
+      "form": "",
+      "sheet": "",
+      "docName": "Pemakluman Pelaksanaan 6 Aktiviti 1M1S.pdf"
+  },
+  "10-6": {
+      "drive": "https://drive.google.com/drive/folders/10K5Bk1j2XvwEczDKZlQKu_qaHcwM9sPn",
+      "form": "",
+      "sheet": "https://docs.google.com/spreadsheets/d/1tnQ1DpoiGqLRFssdd3-IZTagOb6ZOSNe/edit?usp=drivesdk&rtpof=true&sd=true",
+      "docName": "Instrumen 1M1S Fasa 1 2023.xlsx & Arkib Takwim 1M1S"
+  }
+};
+
+    // Default portal structure aligned with user prompt & official poster
+    const FOLDERS = [
+      {
+        id: '01',
+        group: 'teras',
+        aspect: 'Aspek 3.2.1',
+        shortAspect: '3.2.1',
+        accent: '#0A2540',
+        title: 'Ketetapan Pelaksanaan Kokurikulum',
+        description: 'Dokumen dasar, perancangan strategik, takwim, agihan tugas dan ketetapan rasmi pengurusan kokurikulum sekolah.',
+        icon: 'clipboard',
+        subfolders: [
+          { id: '01-1', name: 'Perancangan Strategik Organisasi (PSO)', evidenceHint: 'Dokumen PSO 3–5 tahun & Pelan Taktikal/Operasi yang disahkan.' },
+          { id: '01-2', name: 'Panduan Pengurusan Sekolah', evidenceHint: 'Buku Panduan Pengurusan Kokurikulum & Surat Pekeliling Ikhtisas.' },
+          { id: '01-3', name: 'Takwim Pengurusan Kokurikulum (e-Takwim)', evidenceHint: 'Takwim tahunan aktiviti kokurikulum & tarikh perjumpaan rasmi.' },
+          { id: '01-4', name: 'Dokumen Ketetapan Kokurikulum', evidenceHint: 'Ketetapan rasmi sekolah mengenai penglibatan, masa & pemantauan.' },
+          { id: '01-5', name: 'Carta Organisasi & Agihan Tugas', evidenceHint: 'Carta organisasi induk & surat lantikan guru penasihat.' },
+          { id: '01-6', name: 'Minit Mesyuarat Kokurikulum', evidenceHint: 'Notis, senarai kehadiran, minit mesyuarat & maklum balas.' },
+          { id: '01-7', name: 'Jadual Perjumpaan Mingguan', evidenceHint: 'Jadual waktu perjumpaan Kelab, Beruniform & Sukan/Permainan.' }
+        ]
+      },
+      {
+        id: '02',
+        group: 'teras',
+        aspect: 'Aspek 3.2.2',
+        shortAspect: '3.2.2',
+        accent: '#1D4ED8',
+        unitTag: 'STEM',
+        title: 'Pengurusan Kelab & Persatuan - STEM',
+        description: 'Pengurusan Kelab STEM merangkumi e-Kehadiran, e-OPR, jawatankuasa, perancangan tahunan dan laporan aktiviti.',
+        icon: 'stem',
+        subfolders: [
+          { id: '02-1', name: 'Dokumen Pengurusan Kelab STEM', evidenceHint: 'Perlembagaan kelab, carta organisasi & fail induk Kelab STEM.' },
+          { id: '02-2', name: 'Jawatankuasa & Senarai Ahli', evidenceHint: 'Senarai AJK murid, guru penasihat & rekod keahlian tahunan.' },
+          { id: '02-3', name: 'Perancangan Aktiviti Tahunan', evidenceHint: 'Rancangan aktiviti tahunan (RPT) Kelab STEM 12 perjumpaan.' },
+          { id: '02-4', name: 'Rekod Perjumpaan & e-Kehadiran', evidenceHint: 'Rekod kehadiran mingguan ahli melalui e-Kehadiran / Google Sheet.' },
+          { id: '02-5', name: 'Laporan Aktiviti (e-OPR)', evidenceHint: 'Laporan bergambar ringkas (One Page Report) setiap perjumpaan.' },
+          { id: '02-6', name: 'OPR Penyertaan & Pencapaian', evidenceHint: 'Laporan penyertaan kuiz, inovasi atau pertandingan STEM.' }
+        ]
+      },
+      {
+        id: '03',
+        group: 'teras',
+        aspect: 'Aspek 3.2.3',
+        shortAspect: '3.2.3',
+        accent: '#15803D',
+        unitTag: 'TKRS',
+        title: 'Pengurusan Badan Beruniform - TKRS',
+        description: 'Pengurusan Tunas Kadet Remaja Sekolah (TKRS) termasuk latihan, perkhemahan, e-Kehadiran, e-OPR dan pencapaian.',
+        icon: 'tkrs',
+        subfolders: [
+          { id: '03-1', name: 'Dokumen Pengurusan TKRS', evidenceHint: 'Perlembagaan, sukatan kurikulum TKRS & fail induk pasukan.' },
+          { id: '03-2', name: 'Jawatankuasa & Senarai Ahli', evidenceHint: 'Senarai kadet berdaftar, AJK murid & pegawai/guru penasihat.' },
+          { id: '03-3', name: 'Perancangan Latihan / Aktiviti', evidenceHint: 'Jadual latihan kawad, ikatan, pertolongan cemas & kerohanian.' },
+          { id: '03-4', name: 'Rekod Perjumpaan & e-Kehadiran', evidenceHint: 'Borang & data e-Kehadiran perjumpaan mingguan TKRS.' },
+          { id: '03-5', name: 'Laporan Aktiviti & Perkhemahan (e-OPR)', evidenceHint: 'Kertas kerja, laporan perkhemahan & e-OPR aktiviti rasmi.' },
+          { id: '03-6', name: 'Pencapaian & Pengiktirafan', evidenceHint: 'Sijil pangkat, penyertaan peringkat daerah/negeri & anugerah.' }
+        ]
+      },
+      {
+        id: '04',
+        group: 'teras',
+        aspect: 'Aspek 3.2.4',
+        shortAspect: '3.2.4',
+        accent: '#B91C1C',
+        unitTag: 'Bola Baling',
+        title: 'Pengurusan Sukan & Permainan - Bola Baling',
+        description: 'Pengurusan sukan Bola Baling merangkumi perancangan latihan, rekod kehadiran, laporan perjumpaan dan pertandingan.',
+        icon: 'handball',
+        subfolders: [
+          { id: '04-1', name: 'Dokumen Pengurusan Bola Baling', evidenceHint: 'Perlembagaan kelab sukan, inventori peralatan & fail induk.' },
+          { id: '04-2', name: 'Jawatankuasa & Senarai Ahli', evidenceHint: 'Senarai pemain/ahli rumah sukan & jawatankuasa murid.' },
+          { id: '04-3', name: 'Perancangan Latihan', evidenceHint: 'Modul kemahiran asas, jadual latihan & program pembangunan bakat.' },
+          { id: '04-4', name: 'Rekod Kehadiran & Latihan (e-Kehadiran)', evidenceHint: 'Log latihan mingguan & rekod kehadiran murid.' },
+          { id: '04-5', name: 'Laporan Perjumpaan (e-OPR)', evidenceHint: 'Laporan setiap sesi perjumpaan & penilaian kemahiran asas.' },
+          { id: '04-6', name: 'Penyertaan & Pencapaian Pertandingan', evidenceHint: 'Surat penyertaan, keputusan rasmi, sijil & laporan kejohanan.' }
+        ]
+      },
+      {
+        id: '05',
+        group: 'program',
+        aspect: 'Aspek 3.2.5',
+        shortAspect: '3.2.5',
+        accent: '#CA8A04',
+        title: 'Program Kecemerlangan Kokurikulum',
+        description: 'Dokumentasi program peningkatan prestasi dan penyertaan murid dari kertas kerja sehingga evidens pencapaian.',
+        icon: 'trophy',
+        subfolders: [
+          { id: '05-1', name: 'Perancangan Program', evidenceHint: 'Takwim dan pelan strategik program kecemerlangan kokurikulum.' },
+          { id: '05-2', name: 'Kertas Kerja & Kelulusan', evidenceHint: 'Kertas cadangan lengkap dengan tandatangan kelulusan Guru Besar.' },
+          { id: '05-3', name: 'Surat / Makluman Rasmi', evidenceHint: 'Surat kebenaran ibu bapa, panggilan peserta & jemputan.' },
+          { id: '05-4', name: 'Pelaksanaan Program', evidenceHint: 'Atur cara, senarai kehadiran peserta & rekod aktiviti.' },
+          { id: '05-5', name: 'Laporan Program / OPR', evidenceHint: 'Laporan pascanilai / OPR lengkap beserta impak & penambahbaikan.' },
+          { id: '05-6', name: 'Evidens Pencapaian Murid', evidenceHint: 'Salinan sijil, pingat, rekod keputusan rasmi & pencapaian.' }
+        ]
+      },
+      {
+        id: '06',
+        group: 'program',
+        aspect: 'Aspek 3.2.6',
+        shortAspect: '3.2.6',
+        accent: '#0284C7',
+        title: 'Sukan Untuk Semua',
+        description: 'Pelaksanaan 1M1S, Kejohanan Sukan Sekolah, Hari Sukan Negara serta analisis penyertaan dan impak murid.',
+        icon: 'sports',
+        subfolders: [
+          { id: '06-1', name: 'Takwim Sukan Untuk Semua', evidenceHint: 'Jadual aktiviti sukan massa, merentas desa & kecergasan sepanjang tahun.' },
+          { id: '06-2', name: '1M1S / Aktiviti Kecergasan', evidenceHint: 'Dokumen pelaksanaan 6 aktiviti 1M1S, SEGAK & senamrobik.' },
+          { id: '06-3', name: 'Kejohanan Sukan Sekolah', evidenceHint: 'Kertas kerja, buku program, keputusan rasmi & laporan kejohanan.' },
+          { id: '06-4', name: 'Hari Sukan Negara', evidenceHint: 'Surat makluman, atur cara, kehadiran & OPR Hari Sukan Negara.' },
+          { id: '06-5', name: 'Penyertaan & Kehadiran', evidenceHint: 'Data peratus penyertaan keseluruhan murid (e-Kehadiran).' },
+          { id: '06-6', name: 'Laporan dan Impak', evidenceHint: 'Analisis pencapaian KPI Sukan Untuk Semua & cadangan tindakan.' }
+        ]
+      },
+      {
+        id: '07',
+        group: 'program',
+        aspect: 'Aspek 3.2.7',
+        shortAspect: '3.2.7',
+        accent: '#0F766E',
+        title: 'Pentaksiran Kokurikulum - PAJSK',
+        description: 'Pentaksiran Aktiviti Jasmani, Sukan & Kokurikulum (e-PAJSK) meliputi kehadiran, jawatan, skor dan analisis.',
+        icon: 'pajsk',
+        subfolders: [
+          { id: '07-1', name: 'Panduan & Instrumen e-PAJSK', evidenceHint: 'Manual pengguna PAJSK, surat siaran KPM & borang skor.' },
+          { id: '07-2', name: 'Rekod Kehadiran', evidenceHint: 'Rumusan kehadiran tahunan bagi ketiga-tiga bidang kokurikulum.' },
+          { id: '07-3', name: 'Rekod Penglibatan / Penyertaan', evidenceHint: 'Bukti penglibatan murid peringkat sekolah, daerah, negeri & kebangsaan.' },
+          { id: '07-4', name: 'Rekod Jawatan & Pencapaian', evidenceHint: 'Pengesahan jawatan AJK, komitmen & markah pencapaian murid.' },
+          { id: '07-5', name: 'Skor PAJSK Murid', evidenceHint: 'Slip/rekod skor PAJSK individu murid mengikut kelas/tahun.' },
+          { id: '07-6', name: 'Analisis & Pelaporan', evidenceHint: 'Analisis Gred Purata Sekolah (GPS) & peratus cemerlang PAJSK.' }
+        ]
+      },
+      {
+        id: '08',
+        group: 'tadbir',
+        aspect: 'Pemantauan',
+        shortAspect: 'P&T',
+        accent: '#334155',
+        title: 'Dokumentasi, Pemantauan & Tindakan Susulan',
+        description: 'Borang pemantauan unit, semakan evidens, analisis dapatan, minit maklum balas dan pelan penambahbaikan.',
+        icon: 'analytics',
+        subfolders: [
+          { id: '08-1', name: 'Borang Pemantauan Unit', evidenceHint: 'Instrumen pemantauan berkala unit oleh PGB / PK Kokurikulum.' },
+          { id: '08-2', name: 'Rekod Semakan Evidens', evidenceHint: 'Senarai semak kelengkapan fail & evidens aspek 3.2.1–3.2.7.' },
+          { id: '08-3', name: 'Laporan Pemantauan', evidenceHint: 'Laporan dapatan pemantauan beserta ulasan & pengesahan.' },
+          { id: '08-4', name: 'Analisis Dapatan', evidenceHint: 'Graf/jadual analisis kekuatan & ruang penambahbaikan unit.' },
+          { id: '08-5', name: 'Minit Maklum Balas', evidenceHint: 'Minit perbincangan & tindakan maklum balas guru penasihat.' },
+          { id: '08-6', name: 'Pelan Tindakan Penambahbaikan', evidenceHint: 'Pelan intervensi/tindakan susulan bersama tarikh sasaran.' }
+        ]
+      },
+      {
+        id: '09',
+        group: 'tadbir',
+        aspect: 'Templat & Arkib',
+        shortAspect: 'ARKIB',
+        accent: '#0A2540',
+        title: 'Templat, Instrumen & Arkib',
+        description: 'Koleksi templat rasmi kertas kerja, e-OPR, borang kehadiran, sijil/surat serta arkib tahunan SK Poring Tuaran.',
+        icon: 'archive',
+        subfolders: [
+          { id: '09-1', name: 'Templat Kertas Kerja', evidenceHint: 'Templat rasmi kertas kerja program mengikut format sekolah.' },
+          { id: '09-2', name: 'Templat Laporan / OPR', evidenceHint: 'Templat One Page Report (OPR) & laporan penuh aktiviti.' },
+          { id: '09-3', name: 'Borang Kehadiran', evidenceHint: 'Templat borang kehadiran cetak & Google Form e-Kehadiran.' },
+          { id: '09-4', name: 'Borang Penilaian', evidenceHint: 'Templat rubrik/borang penilaian aktiviti & program.' },
+          { id: '09-5', name: 'Instrumen Pemantauan', evidenceHint: 'Templat instrumen pemantauan & semakan SK@S Standard 3.2.' },
+          { id: '09-6', name: 'Templat Sijil / Surat', evidenceHint: 'Templat surat rasmi, surat kebenaran & sijil penghargaan.' },
+          { id: '09-7', name: 'Arkib Mengikut Tahun', evidenceHint: 'Rekod simpanan tahun-tahun terdahulu (2023, 2024, 2025, dll.).' }
+        ]
+      },
+      {
+        id: '10',
+        group: 'teras',
+        alsoGroups: ['program'],
+        featuredWide: true,
+        aspect: 'Aspek 3.2.6 • 1M1S',
+        shortAspect: '1M1S',
+        accent: '#C2410C',
+        unitTag: 'Olahraga',
+        title: '1 Murid 1 Sukan (1M1S) - Olahraga',
+        description: 'Pengurusan unit 1 Murid 1 Sukan (1M1S) Olahraga merangkumi perancangan latihan, jawatankuasa, kehadiran, 6 aktiviti 1M1S dan instrumen penilaian.',
+        icon: 'olahraga',
+        subfolders: [
+          { id: '10-1', name: 'Dokumen Pengurusan 1M1S Olahraga', evidenceHint: 'Fail induk 1M1S Olahraga, Google Classroom unit & SPI Bil. 16/2010.' },
+          { id: '10-2', name: 'Jawatankuasa & Senarai Ahli', evidenceHint: 'Carta organisasi AJK Olahraga 1M1S, guru penasihat & senarai murid.' },
+          { id: '10-3', name: 'Perancangan Latihan & Takwim 1M1S', evidenceHint: 'RAT Olahraga 1M1S 2026, jadual latihan & takwim pelaksanaan tahunan.' },
+          { id: '10-4', name: 'Rekod Kehadiran & Latihan (e-Kehadiran)', evidenceHint: 'Borang kehadiran perjumpaan mingguan & log latihan olahraga murid.' },
+          { id: '10-5', name: 'Laporan Aktiviti & 6 Aktiviti 1M1S (e-OPR)', evidenceHint: 'Surat pemakluman pelaksanaan 6 aktiviti 1M1S & laporan e-OPR.' },
+          { id: '10-6', name: 'Instrumen Penilaian & Pencapaian Olahraga', evidenceHint: 'Instrumen pemantauan 1M1S, rekod kecergasan & pencapaian acara balapan/padang.' }
+        ]
+      }
+    ];
+
+    const LINK_TYPES = [
+      { key: 'drive', label: 'Google Drive', short: 'Drive', placeholder: 'https://drive.google.com/drive/folders/...', colorClass: 'border-amber-300 bg-amber-50/70 text-[#0A2540]', activeClass: 'border-[#0A2540] bg-[#0A2540]/5 text-[#0A2540]', badgeBg: 'bg-[#FACC15] text-[#0A2540]' },
+      { key: 'form', label: 'Google Form', short: 'Form', placeholder: 'https://docs.google.com/forms/d/...', colorClass: 'border-blue-200 bg-blue-50/60 text-[#0A2540]', activeClass: 'border-[#1D4ED8] bg-[#DBEAFE]/60 text-[#1E3A8A]', badgeBg: 'bg-[#1D4ED8] text-white' },
+      { key: 'sheet', label: 'Google Sheet', short: 'Sheet', placeholder: 'https://docs.google.com/spreadsheets/d/...', colorClass: 'border-emerald-200 bg-emerald-50/60 text-[#0A2540]', activeClass: 'border-[#15803D] bg-[#DCFCE7]/70 text-[#14532D]', badgeBg: 'bg-[#15803D] text-white' }
+    ];
+
+    // App state
+    let linkData = loadLinkData(); // { [subfolderId]: { drive: '', form: '', sheet: '', docName: '' } }
+    let currentFilter = 'all';
+    let currentModalFolderId = null;
+    let currentModalFilter = 'all';
+    let activeEditorKey = null; // e.g., "01-1:drive" or "01-1:docName"
+    let highlightSubfolderId = null;
+    let toastTimer = null;
+
+    function cloneDefaultData() {
+      return JSON.parse(JSON.stringify(DEFAULT_LINK_DATA));
+    }
+
+    function loadLinkData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefaultData();
+        const saved = JSON.parse(raw);
+        return saved && typeof saved === 'object' ? saved : cloneDefaultData();
+      } catch (e) {
+        return cloneDefaultData();
+      }
+    }
+
+    function saveLinkData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(linkData));
+      } catch (e) {
+        showToast('Tidak dapat menyimpan ke storan pelayar.');
+      }
+      updateOverallStats();
+      renderCards();
+    }
+
+    function getSubfolderRecord(subId) {
+      return linkData[subId] || { drive: '', form: '', sheet: '', docName: '' };
+    }
+
+    function countFolderLinks(folder) {
+      let filled = 0;
+      const total = folder.subfolders.length * 3;
+      folder.subfolders.forEach(sf => {
+        const rec = getSubfolderRecord(sf.id);
+        if (rec.drive && rec.drive.trim()) filled++;
+        if (rec.form && rec.form.trim()) filled++;
+        if (rec.sheet && rec.sheet.trim()) filled++;
+      });
+      return { filled, total };
+    }
+
+    function updateOverallStats() {
+      let filled = 0;
+      let total = 0;
+      FOLDERS.forEach(f => {
+        const stats = countFolderLinks(f);
+        filled += stats.filled;
+        total += stats.total;
+      });
+      const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
+      document.getElementById('overallProgressText').textContent = `${filled}/${total}`;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
+      document.getElementById('overallPercentBadge').textContent = `${pct}%`;
+    }
+
+    // Custom crisp SVG emblems per card
+    function getCardIcon(type, accent) {
+      const icons = {
+        clipboard: `<svg class="w-9 h-9" viewBox="0 0 48 48" fill="none">
+          <rect x="10" y="9" width="28" height="33" rx="4" fill="#EFF6FF" stroke="${accent}" stroke-width="2.5"/>
+          <path d="M18 6h12a2 2 0 0 1 2 2v3H16V8a2 2 0 0 1 2-2z" fill="#FACC15" stroke="${accent}" stroke-width="2"/>
+          <path d="M16 20l2.2 2.2L22 18.5" stroke="#15803D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="25.5" y1="20.5" x2="32.5" y2="20.5" stroke="${accent}" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M16 28l2.2 2.2L22 26.5" stroke="#15803D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="25.5" y1="28.5" x2="32.5" y2="28.5" stroke="${accent}" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="16" y1="35.5" x2="32.5" y2="35.5" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`,
+        stem: `<svg class="w-9 h-9" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="4" fill="#FACC15" stroke="#1D4ED8" stroke-width="2"/>
+          <ellipse cx="24" cy="24" rx="18" ry="7.5" stroke="#1D4ED8" stroke-width="2.2"/>
+          <ellipse cx="24" cy="24" rx="18" ry="7.5" transform="rotate(60 24 24)" stroke="#0A2540" stroke-width="2.2"/>
+          <ellipse cx="24" cy="24" rx="18" ry="7.5" transform="rotate(120 24 24)" stroke="#15803D" stroke-width="2.2"/>
+          <circle cx="38" cy="18" r="2.5" fill="#1D4ED8"/>
+        </svg>`,
+        tkrs: `<svg class="w-9 h-9" viewBox="0 0 48 48" fill="none">
+          <path d="M24 6l15 6v11c0 9.5-6.2 17-15 19-8.8-2-15-9.5-15-19V12l15-6z" fill="#DCFCE7" stroke="#15803D" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M24 14l2.7 5.8 6.3.7-4.7 4.4 1.3 6.2L24 28l-5.6 3.1 1.3-6.2-4.7-4.4 6.3-.7L24 14z" fill="#FACC15" stroke="#14532D" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>`,
+        handball: `<svg class="w-9 h-9" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="16" fill="#FEE2E2" stroke="#B91C1C" stroke-width="2.5"/>
+          <polygon points="24,14 31,19.2 28.3,27.5 19.7,27.5 17,19.2" fill="#0A2540"/>
+          <path d="M24 8v6M31 19.2l7-2.5M28.3 27.5l4.7 6.8M19.7 27.5l-4.7 6.8M17 19.2l-7-2.5" stroke="#B91C1C" stroke-width="2" stroke-linecap="round"/>
+        </svg>`,
+        trophy: `<svg class="w-9 h-9" viewBox="0 0 48 48" fill="none">
+          <path d="M15 10h18v10a9 9 0 0 1-18 0V10z" fill="#FACC15" stroke="#0A2540" stroke-width="2.3"/>
+          <path d="M15 14h-5a4 4 0 0 0 4 5h1M33 14h5a4 4 0 0 1-4 5h-1" stroke="#CA8A04" stroke-width="2.3" stroke-linecap="round"/>
+          <line x1="24" y1="29" x2="24" y2="35" stroke="#0A2540" stroke-width="2.8"/>
+          <path d="M16 39h16l-2-4H18l-2 4z" fill="#0A2540"/>
+          <circle cx="24" cy="18" r="2.2" fill="#FFFFFF"/>
+        </svg>`,
+        sports: `<svg class="w-9 h-9" viewBox="0 0 48 48" fill="none">
+          <circle cx="19" cy="11" r="3.5" fill="#0284C7"/>
+          <path d="M12 22l5-5 5 2 4 6M17 17l-2 11 6 5 1 7M15 28l-6 9" stroke="#0284C7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="33" cy="14" r="3.2" fill="#15803D"/>
+          <path d="M27 24l5-4 4 2 3 5M32 20l-2 10 5 4 1 6" stroke="#15803D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`,
+        pajsk: `<svg class="w-9 h-9" viewBox="0 0 48 48" fill="none">
+          <rect x="9" y="10" width="30" height="30" rx="4" fill="#CCFBF1" stroke="#0F766E" stroke-width="2.4"/>
+          <path d="M18 7h12v5H18z" fill="#FACC15" stroke="#0A2540" stroke-width="2"/>
+          <rect x="15" y="26" width="4.5" height="9" rx="1" fill="#0F766E"/>
+          <rect x="22" y="21" width="4.5" height="14" rx="1" fill="#15803D"/>
+          <rect x="29" y="17" width="4.5" height="18" rx="1" fill="#0A2540"/>
+        </svg>`,
+        analytics: `<svg class="w-9 h-9" viewBox="0 0 48 48" fill="none">
+          <circle cx="21" cy="21" r="12" fill="#F1F5F9" stroke="#0A2540" stroke-width="2.6"/>
+          <line x1="30" y1="30" x2="40" y2="40" stroke="#0A2540" stroke-width="3.6" stroke-linecap="round"/>
+          <rect x="15" y="21" width="3" height="6" rx="0.8" fill="#1D4ED8"/>
+          <rect x="19.5" y="17.5" width="3" height="9.5" rx="0.8" fill="#15803D"/>
+          <rect x="24" y="14.5" width="3" height="12.5" rx="0.8" fill="#FACC15"/>
+        </svg>`,
+        archive: `<svg class="w-9 h-9" viewBox="0 0 48 48" fill="none">
+          <rect x="9" y="11" width="22" height="28" rx="3" fill="#EFF6FF" stroke="#0A2540" stroke-width="2.2"/>
+          <rect x="17" y="9" width="22" height="28" rx="3" fill="#FFFFFF" stroke="#0A2540" stroke-width="2.2"/>
+          <line x1="22" y1="16" x2="34" y2="16" stroke="#15803D" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="22" y1="22" x2="34" y2="22" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="22" y1="28" x2="30" y2="28" stroke="#CA8A04" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="6" y="34" width="36" height="6" rx="2" fill="#FACC15" stroke="#0A2540" stroke-width="1.8"/>
+        </svg>`,
+        olahraga: `<svg class="w-9 h-9" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="17" fill="#FFEDD5" stroke="#C2410C" stroke-width="2.4"/>
+          <path d="M12 29c4-1 8-4 11-10 3-5 7-7 13-7" stroke="#C2410C" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M14 34c5-1 10-5 13-11 2.5-5 6-7 10-7" stroke="#0A2540" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/>
+          <circle cx="29" cy="14" r="3" fill="#FACC15" stroke="#0A2540" stroke-width="1.8"/>
+          <path d="M23 22l4-3 4 2 3 4M26 20l-2 9 4 4" stroke="#C2410C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`
+      };
+      return icons[type] || icons.clipboard;
+    }
+
+    function getLinkTypeIcon(key) {
+      if (key === 'drive') {
+        return `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M7.71 3.5L1.15 15l3.43 6 6.55-11.5L7.71 3.5zm4.58 0l6.56 11.5H22.8L16.25 3.5h-3.96zm-1.43 12.5l-3.42 6h13.71l3.43-6H10.86z"/>
+        </svg>`;
+      }
+      if (key === 'form') {
+        return `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="3" width="16" height="18" rx="2"/>
+          <circle cx="8.5" cy="9" r="1" fill="currentColor"/>
+          <line x1="11.5" y1="9" x2="16.5" y2="9"/>
+          <circle cx="8.5" cy="13" r="1" fill="currentColor"/>
+          <line x1="11.5" y1="13" x2="16.5" y2="13"/>
+          <line x1="8.5" y1="17" x2="14.5" y2="17"/>
+        </svg>`;
+      }
+      return `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+        <line x1="3" y1="9" x2="21" y2="9"/>
+        <line x1="3" y1="15" x2="21" y2="15"/>
+        <line x1="9" y1="9" x2="9" y2="21"/>
+      </svg>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    function sanitizeUrl(url) {
+      const trimmed = String(url || '').trim();
+      if (!trimmed) return '';
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return 'https://' + trimmed;
+    }
+
+    // Filter + search matching
+    function getFilteredFolders() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      return FOLDERS.filter(folder => {
+        if (currentFilter !== 'all' && folder.group !== currentFilter && !(folder.alsoGroups && folder.alsoGroups.includes(currentFilter))) return false;
+        if (!q) return true;
+        const inFolder =
+          folder.id.includes(q) ||
+          folder.title.toLowerCase().includes(q) ||
+          folder.aspect.toLowerCase().includes(q) ||
+          folder.description.toLowerCase().includes(q) ||
+          (folder.unitTag && folder.unitTag.toLowerCase().includes(q));
+        const inSub = folder.subfolders.some(sf => {
+          const rec = getSubfolderRecord(sf.id);
+          return (
+            sf.name.toLowerCase().includes(q) ||
+            sf.evidenceHint.toLowerCase().includes(q) ||
+            (rec.docName && rec.docName.toLowerCase().includes(q))
+          );
+        });
+        return inFolder || inSub;
+      });
+    }
+
+    // Render main 9-card dashboard grid
+    function renderCards() {
+      const grid = document.getElementById('cardsGrid');
+      const empty = document.getElementById('emptyState');
+      const label = document.getElementById('visibleCountLabel');
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const filtered = getFilteredFolders();
+
+      label.textContent = `Memaparkan ${filtered.length} daripada ${FOLDERS.length} folder`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(folder => {
+        const { filled, total } = countFolderLinks(folder);
+        const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
+        const previewSubs = folder.subfolders;
+
+        return `
+          <button
+            type="button"
+            onclick="openFolderModal('${folder.id}')"
+            class="folder-card group text-left bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col cursor-pointer w-full ${folder.featuredWide && currentFilter === 'all' && !q ? 'md:col-span-2 lg:col-span-3' : ''}"
+          >
+            <!-- Folder Header Strip -->
+            <div class="bg-[#0A2540] relative flex items-stretch min-h-[64px]">
+              <div class="folder-tab-shape bg-[#FACC15] text-[#0A2540] font-extrabold text-xl tabular-nums pl-4 pr-6 flex items-center justify-center shrink-0">
+                ${folder.id}
+              </div>
+              <div class="flex-1 min-w-0 px-3 py-2.5 flex flex-col justify-center">
+                <div class="flex items-center gap-1.5 mb-0.5">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#FACC15]">
+                    ${escapeHtml(folder.aspect)}
+                  </span>
+                  ${folder.unitTag ? `
+                    <span class="px-1.5 py-0.5 rounded text-[11px] font-bold text-white" style="background-color: ${folder.accent};">
+                      ${escapeHtml(folder.unitTag)}
+                    </span>
+                  ` : ''}
+                </div>
+                <h3 class="text-sm font-extrabold text-white leading-snug line-clamp-2 group-hover:text-[#FACC15] transition-colors">
+                  ${escapeHtml(folder.title)}
+                </h3>
+              </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="flex-1 p-4 flex gap-3.5 items-start">
+              <!-- Emblem Box -->
+              <div class="shrink-0 w-14 h-14 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                ${getCardIcon(folder.icon, folder.accent)}
+              </div>
+
+              <!-- Sub-folder Checklist -->
+              <ul class="flex-1 min-w-0 text-xs text-slate-700 ${folder.featuredWide && currentFilter === 'all' && !q ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2' : 'space-y-1.5'}">
+                ${previewSubs.map(sf => {
+                  const rec = getSubfolderRecord(sf.id);
+                  const hasAnyLink = Boolean(rec.drive || rec.form || rec.sheet);
+                  const matchesQuery = q && sf.name.toLowerCase().includes(q);
+                  return `
+                    <li class="flex items-start gap-2 ${matchesQuery ? 'bg-[#FEF9C3] -mx-1.5 px-1.5 py-0.5 rounded font-bold text-[#0A2540]' : ''}">
+                      <svg class="w-3.5 h-3.5 shrink-0 mt-0.5 ${hasAnyLink ? 'text-[#15803D]' : 'text-[#EAB308]'}" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
+                      </svg>
+                      <span class="leading-tight">${escapeHtml(sf.name)}</span>
+                    </li>
+                  `;
+                }).join('')}
+              </ul>
+            </div>
+
+            <!-- Card Footer -->
+            <div class="px-4 py-3 bg-[#F8FAFC] border-t border-slate-200 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <div class="w-16 h-1.5 rounded-full bg-slate-200 overflow-hidden shrink-0">
+                  <div class="h-full rounded-full transition-all duration-300 ${filled > 0 ? 'bg-[#15803D]' : 'bg-slate-300'}" style="width: ${pct}%"></div>
+                </div>
+                <span class="text-xs font-semibold ${filled > 0 ? 'text-[#15803D]' : 'text-slate-500'} tabular-nums whitespace-nowrap">
+                  ${filled}/${total} pautan
+                </span>
+              </div>
+              <span class="inline-flex items-center gap-1 text-xs font-bold text-[#0A2540] group-hover:text-[#15803D] transition-colors whitespace-nowrap">
+                Buka Folder
+                <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14M13 5l7 7-7 7"/>
+                </svg>
+              </span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // Category filter buttons
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === filter;
+        btn.className = active
+          ? 'filter-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-bold bg-[#0A2540] text-white shadow-sm transition cursor-pointer'
+          : 'filter-btn shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-[#0A2540] border border-slate-200 hover:border-[#0A2540] transition cursor-pointer';
+      });
+      renderCards();
+    }
+
+    // Live Search Dropdown
+    function handleSearchInput() {
+      const input = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const dropdown = document.getElementById('searchResultsDropdown');
+      const q = input.value.trim().toLowerCase();
+
+      clearBtn.classList.toggle('hidden', !q);
+      renderCards();
+
+      if (!q) {
+        dropdown.classList.add('hidden');
+        dropdown.innerHTML = '';
+        return;
+      }
+
+      const hits = [];
+      FOLDERS.forEach(folder => {
+        folder.subfolders.forEach(sf => {
+          const rec = getSubfolderRecord(sf.id);
+          const text = `${folder.id} ${folder.title} ${folder.aspect} ${folder.unitTag || ''} ${sf.name} ${sf.evidenceHint} ${rec.docName || ''}`.toLowerCase();
+          if (text.includes(q)) {
+            hits.push({ folder, sf, rec });
+          }
+        });
+      });
+
+      if (hits.length === 0) {
+        dropdown.innerHTML = `<div class="p-4 text-xs text-slate-500 text-center">Tiada sub-folder sepadan dengan &ldquo;<strong>${escapeHtml(input.value)}</strong>&rdquo;.</div>`;
+      } else {
+        const maxShow = 10;
+        dropdown.innerHTML = `
+          <div class="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">
+            <span class="font-bold text-[#0A2540]">Hasil Carian Pantas (${hits.length})</span>
+            <span class="text-slate-500">Klik untuk buka terus</span>
+          </div>
+          ${hits.slice(0, maxShow).map(h => {
+            const linkCount = [h.rec.drive, h.rec.form, h.rec.sheet].filter(Boolean).length;
+            return `
+              <button
+                type="button"
+                onclick="jumpToSubfolder('${h.folder.id}', '${h.sf.id}')"
+                class="w-full text-left px-3.5 py-2.5 hover:bg-[#FEFCE8] border-b border-slate-100 last:border-b-0 flex items-center justify-between gap-3 transition cursor-pointer"
+              >
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 text-xs">
+                    <span class="px-1.5 py-0.5 rounded bg-[#0A2540] text-[#FACC15] font-bold tabular-nums">${h.folder.id}</span>
+                    <span class="font-bold text-[#0A2540] truncate">${escapeHtml(h.sf.name)}</span>
+                  </div>
+                  <div class="text-xs text-slate-500 truncate mt-0.5">
+                    ${escapeHtml(h.folder.title)} &bull; ${escapeHtml(h.folder.aspect)}
+                  </div>
+                </div>
+                <span class="shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full ${linkCount > 0 ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-slate-100 text-slate-500'} tabular-nums">
+                  ${linkCount}/3
+                </span>
+              </button>
+            `;
+          }).join('')}
+          ${hits.length > maxShow ? `<div class="px-3.5 py-2 text-xs text-slate-500 bg-slate-50 text-center">Menunjukkan ${maxShow} daripada ${hits.length} hasil. Haluskan kata kunci carian.</div>` : ''}
+        `;
+      }
+      dropdown.classList.remove('hidden');
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('searchResultsDropdown').classList.add('hidden');
+      renderCards();
+    }
+
+    function jumpToSubfolder(folderId, sfId) {
+      document.getElementById('searchResultsDropdown').classList.add('hidden');
+      highlightSubfolderId = sfId;
+      openFolderModal(folderId);
+    }
+
+    // Modal handling
+    function openFolderModal(folderId) {
+      currentModalFolderId = folderId;
+      currentModalFilter = 'all';
+      activeEditorKey = null;
+      const modal = document.getElementById('folderModal');
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      renderModalContent();
+
+      if (highlightSubfolderId) {
+        const targetId = highlightSubfolderId;
+        setTimeout(() => {
+          const el = document.getElementById(`sf-card-${targetId}`);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.add('highlight-subfolder');
+          }
+          highlightSubfolderId = null;
+        }, 80);
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('folderModal').classList.add('hidden');
+      document.body.style.overflow = '';
+      activeEditorKey = null;
+      currentModalFolderId = null;
+    }
+
+    function navigateModal(step) {
+      const idx = FOLDERS.findIndex(f => f.id === currentModalFolderId);
+      if (idx === -1) return;
+      const nextIdx = (idx + step + FOLDERS.length) % FOLDERS.length;
+      activeEditorKey = null;
+      currentModalFolderId = FOLDERS[nextIdx].id;
+      currentModalFilter = 'all';
+      renderModalContent();
+      document.getElementById('modalBody').scrollTop = 0;
+    }
+
+    function setModalFilter(filter) {
+      currentModalFilter = filter;
+      activeEditorKey = null;
+      renderModalContent();
+    }
+
+    function renderModalContent() {
+      const idx = FOLDERS.findIndex(f => f.id === currentModalFolderId);
+      if (idx === -1) return;
+      const folder = FOLDERS[idx];
+      const { filled, total } = countFolderLinks(folder);
+
+      document.getElementById('modalNumber').textContent = folder.id;
+      document.getElementById('modalAspectBadge').textContent = folder.aspect;
+      document.getElementById('modalStatsBadge').textContent = `${filled}/${total} pautan aktif`;
+      document.getElementById('modalTitle').textContent = folder.title;
+      document.getElementById('modalDesc').textContent = folder.description;
+      document.getElementById('modalCounterText').textContent = `Folder ${idx + 1} daripada ${FOLDERS.length}`;
+
+      // Modal filter pills active style
+      document.querySelectorAll('.modal-filter-btn').forEach(btn => {
+        const active = btn.dataset.modalFilter === currentModalFilter;
+        btn.className = active
+          ? 'modal-filter-btn px-3 py-1 rounded-md font-bold bg-[#FACC15] text-[#0A2540] cursor-pointer whitespace-nowrap'
+          : 'modal-filter-btn px-3 py-1 rounded-md font-semibold bg-white/10 text-slate-200 hover:bg-white/20 cursor-pointer whitespace-nowrap';
+      });
+
+      const visibleSubs = folder.subfolders.filter(sf => {
+        const rec = getSubfolderRecord(sf.id);
+        const hasAny = Boolean(rec.drive || rec.form || rec.sheet);
+        if (currentModalFilter === 'filled') return hasAny;
+        if (currentModalFilter === 'empty') return !hasAny;
+        return true;
+      });
+
+      const body = document.getElementById('modalBody');
+
+      if (visibleSubs.length === 0) {
+        body.innerHTML = `
+          <div class="bg-white rounded-xl border border-dashed border-slate-300 p-8 text-center">
+            <p class="text-sm font-bold text-[#0A2540]">Tiada sub-folder dalam penapis ini.</p>
+            <button type="button" onclick="setModalFilter('all')" class="mt-3 px-3.5 py-1.5 rounded-lg bg-[#0A2540] text-white text-xs font-semibold cursor-pointer">
+              Papar Semua Sub-Folder
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      body.innerHTML = visibleSubs.map((sf, sIdx) => {
+        const rec = getSubfolderRecord(sf.id);
+        const isEditingDoc = activeEditorKey === `${sf.id}:docName`;
+        const linkCount = [rec.drive, rec.form, rec.sheet].filter(Boolean).length;
+        const origNum = folder.subfolders.findIndex(item => item.id === sf.id) + 1;
+
+        return `
+          <div id="sf-card-${sf.id}" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 transition-colors">
+            <!-- Sub-folder Top Row -->
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 pb-3 border-b border-slate-100">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-[#0A2540] text-[#FACC15] text-xs font-bold tabular-nums">
+                    ${folder.id}.${origNum}
+                  </span>
+                  <h3 class="text-sm font-extrabold text-[#0A2540]">
+                    ${escapeHtml(sf.name)}
+                  </h3>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">
+                  <span class="font-semibold text-slate-600">Cadangan Evidens:</span> ${escapeHtml(sf.evidenceHint)}
+                </p>
+              </div>
+              <span class="self-start shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold tabular-nums ${linkCount === 3 ? 'bg-[#DCFCE7] text-[#15803D]' : linkCount > 0 ? 'bg-[#FEF9C3] text-[#854D0E]' : 'bg-slate-100 text-slate-500'}">
+                ${linkCount}/3 pautan
+              </span>
+            </div>
+
+            <!-- Actual Document Name Note (Honoring SK@S Rule 1 & 4) -->
+            <div class="mt-3 mb-3">
+              ${isEditingDoc ? `
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input
+                    id="editorInput"
+                    type="text"
+                    value="${escapeHtml(rec.docName || '')}"
+                    placeholder="Cth: Minit Mesyuarat Agung TKRS Bil. 1/2026 (14 Jan 2026)"
+                    class="flex-1 px-3 py-2 rounded-lg border-2 border-[#0A2540] text-xs font-medium text-[#0A2540] focus:outline-none"
+                  />
+                  <div class="flex gap-1.5">
+                    <button type="button" onclick="saveField('${sf.id}', 'docName')" class="px-3 py-2 rounded-lg bg-[#15803D] text-white text-xs font-bold cursor-pointer">Simpan</button>
+                    <button type="button" onclick="cancelEdit()" class="px-3 py-2 rounded-lg bg-slate-200 text-[#0A2540] text-xs font-semibold cursor-pointer">Batal</button>
+                  </div>
+                </div>
+              ` : `
+                <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#F8FAFC] border border-slate-200/80 text-xs">
+                  <div class="min-w-0">
+                    <span class="font-bold text-[#0A2540]">Nama Dokumen Sebenar (SK@S):</span>
+                    <span class="ml-1 ${rec.docName ? 'text-slate-800 font-medium' : 'text-slate-400 italic'}">
+                      ${rec.docName ? escapeHtml(rec.docName) : 'Belum dinyatakan — elakkan pautan sahaja sebagai keterangan'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="openEditor('${sf.id}', 'docName')"
+                    class="shrink-0 font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+                  >
+                    ${rec.docName ? 'Sunting Nama' : '+ Tambah Nama'}
+                  </button>
+                </div>
+              `}
+            </div>
+
+            <!-- 3 Google Workspace Link Slots -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+              ${LINK_TYPES.map(lt => {
+                const urlVal = (rec[lt.key] || '').trim();
+                const isEditing = activeEditorKey === `${sf.id}:${lt.key}`;
+
+                if (isEditing) {
+                  return `
+                    <div class="rounded-lg border-2 border-[#0A2540] bg-white p-2.5 space-y-2 md:col-span-3">
+                      <div class="flex items-center gap-1.5 text-xs font-bold text-[#0A2540]">
+                        <span class="inline-flex items-center justify-center w-5 h-5 rounded ${lt.badgeBg}">${getLinkTypeIcon(lt.key)}</span>
+                        Masukkan Pautan ${lt.label} — ${escapeHtml(sf.name)}
+                      </div>
+                      <div class="flex flex-col sm:flex-row gap-2">
+                        <input
+                          id="editorInput"
+                          type="url"
+                          value="${escapeHtml(urlVal)}"
+                          placeholder="${lt.placeholder}"
+                          class="flex-1 px-3 py-2 rounded-lg border border-slate-300 focus:border-[#0A2540] text-xs text-[#0A2540] focus:outline-none"
+                        />
+                        <div class="flex gap-1.5 shrink-0">
+                          <button type="button" onclick="saveField('${sf.id}', '${lt.key}')" class="px-3.5 py-2 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold cursor-pointer">Simpan</button>
+                          ${urlVal ? `<button type="button" onclick="clearField('${sf.id}', '${lt.key}')" class="px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-[#B91C1C] text-xs font-bold cursor-pointer">Padam</button>` : ''}
+                          <button type="button" onclick="cancelEdit()" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-[#0A2540] text-xs font-semibold cursor-pointer">Batal</button>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }
+
+                if (urlVal) {
+                  const safeHref = sanitizeUrl(urlVal);
+                  return `
+                    <div class="rounded-lg border ${lt.activeClass} p-2.5 flex flex-col justify-between gap-2">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold">
+                          <span class="inline-flex items-center justify-center w-5 h-5 rounded ${lt.badgeBg}">${getLinkTypeIcon(lt.key)}</span>
+                          ${lt.label}
+                        </span>
+                        <span class="px-1.5 py-0.5 rounded bg-[#15803D] text-white text-[11px] font-bold">Aktif</span>
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        <a
+                          href="${escapeHtml(safeHref)}"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="flex-1 text-center px-2.5 py-1.5 rounded-md bg-[#0A2540] hover:bg-[#133960] text-white text-xs font-bold transition"
+                        >
+                          Buka &#8599;
+                        </a>
+                        <button
+                          type="button"
+                          onclick="copySlotLink('${sf.id}', '${lt.key}')"
+                          title="Salin pautan"
+                          class="px-2 py-1.5 rounded-md bg-white border border-slate-300 hover:border-[#0A2540] text-[#0A2540] text-xs font-semibold cursor-pointer"
+                        >
+                          Salin
+                        </button>
+                        <button
+                          type="button"
+                          onclick="openEditor('${sf.id}', '${lt.key}')"
+                          title="Sunting pautan"
+                          class="px-2 py-1.5 rounded-md bg-white border border-slate-300 hover:border-[#0A2540] text-[#0A2540] text-xs font-semibold cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }
+
+                // Placeholder State
+                return `
+                  <button
+                    type="button"
+                    onclick="openEditor('${sf.id}', '${lt.key}')"
+                    class="rounded-lg border border-dashed ${lt.colorClass} hover:border-[#0A2540] p-2.5 text-left flex flex-col justify-between gap-2 transition cursor-pointer group"
+                  >
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="inline-flex items-center gap-1.5 text-xs font-bold">
+                        <span class="inline-flex items-center justify-center w-5 h-5 rounded ${lt.badgeBg} opacity-90">${getLinkTypeIcon(lt.key)}</span>
+                        ${lt.label}
+                      </span>
+                      <span class="text-[11px] font-semibold text-slate-500">Placeholder</span>
+                    </div>
+                    <span class="inline-flex items-center justify-center w-full py-1.5 rounded-md bg-white/80 group-hover:bg-[#0A2540] group-hover:text-white border border-slate-200 text-xs font-semibold text-slate-600 transition">
+                      + Masukkan Pautan
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openEditor(sfId, fieldKey) {
+      activeEditorKey = `${sfId}:${fieldKey}`;
+      renderModalContent();
+      setTimeout(() => {
+        const input = document.getElementById('editorInput');
+        if (input) {
+          input.focus();
+          input.select();
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') saveField(sfId, fieldKey);
+            if (e.key === 'Escape') cancelEdit();
+          });
+        }
+      }, 20);
+    }
+
+    function cancelEdit() {
+      activeEditorKey = null;
+      renderModalContent();
+    }
+
+    function saveField(sfId, fieldKey) {
+      const input = document.getElementById('editorInput');
+      if (!input) return;
+      const val = input.value.trim();
+      if (!linkData[sfId]) linkData[sfId] = { drive: '', form: '', sheet: '', docName: '' };
+      linkData[sfId][fieldKey] = fieldKey === 'docName' ? val : (val ? sanitizeUrl(val) : '');
+      activeEditorKey = null;
+      saveLinkData();
+      renderModalContent();
+      showToast(fieldKey === 'docName' ? 'Nama dokumen rasmi dikemas kini.' : 'Pautan berjaya disimpan.');
+    }
+
+    function clearField(sfId, fieldKey) {
+      if (!linkData[sfId]) return;
+      linkData[sfId][fieldKey] = '';
+      activeEditorKey = null;
+      saveLinkData();
+      renderModalContent();
+      showToast('Pautan telah dipadam.');
+    }
+
+    async function copySlotLink(sfId, key) { const rec = getSubfolderRecord(sfId); const url = sanitizeUrl(rec[key]); if (url) await copyLink(url); }
+    async function copyLink(url) {
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast('Pautan disalin ke papan keratan.');
+      } catch (e) {
+        showToast('Gagal menyalin secara automatik.');
+      }
+    }
+
+    // Export / Import / Reset JSON Backup
+    function exportData() {
+      const payload = {
+        portal: 'Hub Digital Kokurikulum & Sukan SK Poring Tuaran',
+        standard: 'SK@S Standard 3.2',
+        exportedAt: new Date().toISOString(),
+        data: linkData
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SK_Poring_Kokurikulum_Pautan_${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Fail sandaran JSON berjaya dimuat turun.');
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const imported = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+          if (typeof imported !== 'object' || Array.isArray(imported)) throw new Error('Invalid');
+          linkData = imported;
+          saveLinkData();
+          if (currentModalFolderId) renderModalContent();
+          showToast('Data pautan berjaya diimport.');
+        } catch (err) {
+          showToast('Format fail JSON tidak sah.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmResetData() {
+      if (confirm('Pulihkan semua pautan ke senarai asal Google Drive SK Poring Tuaran? Perubahan tambahan yang belum dieksport akan diganti.')) {
+        linkData = cloneDefaultData();
+        saveLinkData();
+        if (currentModalFolderId) renderModalContent();
+        showToast('Pautan asal Google Drive SK Poring telah dipulihkan.');
+      }
+    }
+
+    // Example guidance toggle
+    function toggleExampleBox() {
+      const box = document.getElementById('exampleBox');
+      const btn = document.getElementById('toggleExampleBtn');
+      const isHidden = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !isHidden);
+      btn.setAttribute('aria-expanded', String(isHidden));
+    }
+
+    // Toast feedback
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    // Event bindings
+    document.getElementById('searchInput').addEventListener('input', handleSearchInput);
+    document.addEventListener('click', (e) => {
+      const searchBox = document.getElementById('searchInput');
+      const dropdown = document.getElementById('searchResultsDropdown');
+      if (!searchBox.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        document.getElementById('searchInput').focus();
+      } else if (e.key === 'Escape') {
+        if (!document.getElementById('folderModal').classList.contains('hidden')) {
+          if (activeEditorKey) cancelEdit();
+          else closeModal();
+        } else {
+          document.getElementById('searchResultsDropdown').classList.add('hidden');
+        }
+      }
+    });
+
+    // Initial render
+    updateOverallStats();
+    renderCards();
+  </script>
+</body>
+</html>
